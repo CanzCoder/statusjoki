@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Status Joki</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f1115;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: #1a1d24;
+    padding: 25px;
+    border-radius: 14px;
+    width: 360px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.on { background: #2ecc71; color: white; }
+.off { background: #e74c3c; color: white; }
+.send { background: #5865F2; color: white; }
+
+input, textarea {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #2a2f3a;
+    color: white;
+    font-size: 14px;
+}
+
+textarea {
+    resize: none;
+    height: 70px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 10px;
+    color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Panel Joki</h2>
+
+    <!-- STATUS -->
+    <button class="on" onclick="sendStatus('SEDANG JOKI')">Sedang Joki</button>
+    <button class="off" onclick="sendStatus('OFF / TIDAK JOKI')">Tidak Joki</button>
+
+    <!-- ESTIMASI (Opsional) -->
+    <input type="text" id="estimasi" placeholder="Perkiraan selesai (opsional)">
+    <button class="send" onclick="sendEstimasi()">Kirim Estimasi</button>
+
+    <!-- ANNOUNCEMENT (Opsional) -->
+    <textarea id="pesan" placeholder="Announcement (opsional)"></textarea>
+    <button class="send" onclick="sendAnnouncement()">Kirim Announcement</button>
+
+    <div class="footer">Minimal Panel • Discord Webhook</div>
+</div>
+
+<script>
+const webhookURL = "https://discord.com/api/webhooks/1469618944196477021/ZRjerAzxoDifIoZgKaH12PWTyhfv09NT0MMr_brTJ0exjEzHN7WeHAYezNQkWYJdnIGY";
+
+// Fungsi kirim embed
+function sendEmbed(title, description, color) {
+    fetch(webhookURL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            username: "Joki System",
+            embeds: [
+                {
+                    title: title,
+                    description: description,
+                    color: color,
+                    timestamp: new Date(),
+                    footer: {
+                        text: "Joki Panel System"
+                    }
+                }
+            ]
+        })
+    });
+}
+
+// Status
+function sendStatus(status) {
+    let color = status === "SEDANG JOKI" ? 5763719 : 15548997; // hijau / merah
+    sendEmbed(
+        "Status Joki",
+        `**${status}**`,
+        color
+    );
+}
+
+// Estimasi (opsional)
+function sendEstimasi() {
+    let estimasi = document.getElementById("estimasi").value.trim();
+    if (estimasi !== "") {
+        sendEmbed(
+            "Perkiraan Selesai",
+            `Estimasi: **${estimasi}**`,
+            3447003 // biru
+        );
+        document.getElementById("estimasi").value = "";
+    }
+}
+
+// Announcement (opsional)
+function sendAnnouncement() {
+    let pesan = document.getElementById("pesan").value.trim();
+    if (pesan !== "") {
+        sendEmbed(
+            "Announcement",
+            pesan,
+            10181046 // ungu
+        );
+        document.getElementById("pesan").value = "";
+    }
+}
+</script>
+
+</body>
+</html>
